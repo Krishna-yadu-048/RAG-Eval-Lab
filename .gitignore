@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info
+
+# Environments
+.venv/
+.env
+
+# Data and caches (large / re-downloadable)
+data/raw/
+.cache/
+
+# Scratch runs
+results/runs/_scratch*/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editors / OS
+.vscode/
+Thumbs.db
