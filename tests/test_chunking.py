@@ -2,6 +2,8 @@ import pytest
 
 from src.chunking import chunk_fixed
 
+from src.chunking import chunk_sentences
+
 TEXT = "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9"
 
 
@@ -45,3 +47,15 @@ def test_consecutive_chunks_share_exactly_overlap_words(size, overlap):
     chunks = [c.split() for c in chunk_fixed(TEXT, size, overlap)]
     for prev, nxt in zip(chunks, chunks[1:]):
         assert prev[-overlap:] == nxt[:overlap]
+
+
+def test_sentences_are_packed_up_to_limit():
+    text = "One two three. Four five. Six seven eight nine."
+    assert chunk_sentences(text, 5) == ["One two three. Four five.", "Six seven eight nine."]
+
+def test_long_sentence_is_kept_whole():
+    text = "This sentence has exactly seven words here. Short one."
+    assert chunk_sentences(text, 3) == ["This sentence has exactly seven words here.", "Short one."]
+
+def test_sentence_chunker_empty_text():
+    assert chunk_sentences("", 10) == []

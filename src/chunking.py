@@ -1,8 +1,11 @@
 import re
 
 
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")   # split on whitespace that follows . ! or ?
+
+
 def chunk_fixed(text: str, chunk_size: int, overlap: int = 0) -> list[str]:
-    """Split text into windows of `chunk_size` words, each sharing `overlap` words with the previous one."""
+    #Split text into windows of `chunk_size` words, each sharing `overlap` words with the previous one.
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive")
     if not 0 <= overlap < chunk_size:
@@ -18,4 +21,24 @@ def chunk_fixed(text: str, chunk_size: int, overlap: int = 0) -> list[str]:
         chunks.append(" ".join(words[start : start + chunk_size]))
         if start + chunk_size >= len(words):   # this window reached the end, so stop
             break
+    return chunks
+
+
+
+def chunk_sentences(text: str, max_words: int) -> list[str]:
+    """Greedily pack whole sentences into chunks of at most `max_words` words."""
+    if max_words <= 0:
+        raise ValueError("max_words must be positive")
+
+    sentences = [s for s in _SENTENCE_END.split(text.strip()) if s]
+    chunks, current, n_words = [], [], 0
+    for sentence in sentences:
+        length = len(sentence.split())
+        if current and n_words + length > max_words:
+            chunks.append(" ".join(current))
+            current, n_words = [], 0
+        current.append(sentence)
+        n_words += length
+    if current:
+        chunks.append(" ".join(current))
     return chunks
