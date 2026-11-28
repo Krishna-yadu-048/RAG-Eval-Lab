@@ -26,7 +26,7 @@ def chunk_fixed(text: str, chunk_size: int, overlap: int = 0) -> list[str]:
 
 
 def chunk_sentences(text: str, max_words: int) -> list[str]:
-    """Greedily pack whole sentences into chunks of at most `max_words` words."""
+    #Greedily pack whole sentences into chunks of at most `max_words` words.
     if max_words <= 0:
         raise ValueError("max_words must be positive")
 
@@ -41,4 +41,22 @@ def chunk_sentences(text: str, max_words: int) -> list[str]:
         n_words += length
     if current:
         chunks.append(" ".join(current))
+    return chunks
+
+
+def chunk_documents(
+    docs: list[dict], strategy: str = "fixed", chunk_size: int = 128, overlap: int = 0
+) -> list[dict]:
+    # Chunk every document. Each chunk keeps its parent doc-id.
+    chunks = []
+    for doc in docs:
+        if strategy == "fixed":
+            pieces = chunk_fixed(doc["text"], chunk_size, overlap)
+        elif strategy == "sentence":
+            pieces = chunk_sentences(doc["text"], chunk_size)   # overlap is ignored here
+        else:
+            raise ValueError(f"unknown chunking strategy: {strategy!r}")
+
+        for i, piece in enumerate(pieces):
+            chunks.append({"chunk_id": f"{doc['doc_id']}#c{i}", "doc_id": doc["doc_id"], "text": piece})
     return chunks

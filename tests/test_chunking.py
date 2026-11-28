@@ -2,7 +2,7 @@ import pytest
 
 from src.chunking import chunk_fixed
 
-from src.chunking import chunk_sentences
+from src.chunking import chunk_sentences, chunk_documents
 
 TEXT = "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9"
 
@@ -59,3 +59,17 @@ def test_long_sentence_is_kept_whole():
 
 def test_sentence_chunker_empty_text():
     assert chunk_sentences("", 10) == []
+
+
+def test_chunk_documents_keeps_doc_id_and_unique_ids():
+    docs = [{"doc_id": "p1", "text": TEXT}, {"doc_id": "p2", "text": "short doc"}]
+    chunks = chunk_documents(docs, "fixed", chunk_size=4, overlap=2)
+
+    assert {c["doc_id"] for c in chunks} == {"p1", "p2"}
+    assert len({c["chunk_id"] for c in chunks}) == len(chunks)          # IDs are unique
+    assert all(c["chunk_id"].split("#")[0] == c["doc_id"] for c in chunks)
+
+
+def test_unknown_strategy_raises():
+    with pytest.raises(ValueError):
+        chunk_documents([{"doc_id": "p1", "text": TEXT}], strategy="magic")
